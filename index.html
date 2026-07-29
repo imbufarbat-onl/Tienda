@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IMBU · Hacé tu pedido</title>
+<meta name="description" content="Armá tu pedido de productos IMBU: jabón para ropa, detergentes y suavizantes. Coordinamos entrega y pago por WhatsApp.">
+<meta name="theme-color" content="#0E7C66">
+<!-- Tarjeta de vista previa al compartir el link (WhatsApp, Instagram, Telegram) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="IMBU">
+<meta property="og:title" content="IMBU · Hacé tu pedido">
+<meta property="og:description" content="Elegí tus productos, completá tus datos y coordinamos entrega y pago por WhatsApp.">
+<meta property="og:image" content="https://dcdn-us.mitiendanube.com/stores/004/716/609/themes/common/logo-1875206110-1751567741-95b97fc8ce651b68308d0848f42ecfcb1751567741-480-0.webp">
+<meta property="og:url" content="https://pedidos.imbu.com.ar/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="https://dcdn-us.mitiendanube.com/stores/004/716/609/themes/common/logo-1875206110-1751567741-95b97fc8ce651b68308d0848f42ecfcb1751567741-480-0.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Karla:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ================= Colores de marca — ajustá acá si hace falta ================= */
+  :root{
+    --verde:#0E7C66;        /* verde IMBU (botones, acentos) */
+    --verde-osc:#0B614F;    /* hover */
+    --tinta:#16332E;        /* textos principales */
+    --menta:#E9F5F0;        /* fondos suaves */
+    --fondo:#FAFBFA;        /* fondo de página */
+    --blanco:#FFFFFF;
+    --borde:#E2EAE6;
+    --gris:#6E7B75;
+    --alerta:#B3402F;
+    --sombra:0 10px 30px rgba(22,51,46,.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Karla',system-ui,-apple-system,sans-serif;
+    background:var(--fondo);color:var(--tinta);
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.precio,.num-pedido{font-family:'Sora',sans-serif}
+  img{max-width:100%}
+  button{font-family:inherit;cursor:pointer}
+  a{color:var(--verde)}
+
+  /* ================= Banner vista previa ================= */
+  .demo-banner{
+    display:none;background:#FFF4D6;color:#6B5410;font-size:13.5px;
+    padding:9px 16px;text-align:center;border-bottom:1px solid #F0E2B0;
+  }
+  .demo-banner.visible{display:block}
+
+  /* ================= Header ================= */
+  header{
+    position:sticky;top:0;z-index:40;background:rgba(255,255,255,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--borde);
+  }
+  .header-int{
+    max-width:1080px;margin:0 auto;padding:12px 16px;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+  }
+  .logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+  .logo img{height:34px;display:block}
+  .logo .logo-txt{font-family:'Sora',sans-serif;font-weight:700;font-size:22px;color:var(--tinta);letter-spacing:.04em;display:none}
+  .header-tag{font-size:13px;color:var(--gris);white-space:nowrap}
+  .header-tag strong{color:var(--verde)}
+
+  /* ================= Hero con burbujas ================= */
+  .hero{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--menta),var(--fondo))}
+  .hero-int{max-width:1080px;margin:0 auto;padding:38px 16px 30px;position:relative;z-index:1}
+  .hero h1{font-size:clamp(26px,5vw,38px);line-height:1.15;letter-spacing:-.01em}
+  .hero h1 span{color:var(--verde)}
+  .hero p{margin-top:10px;max-width:520px;color:#3E514B;font-size:16px}
+  .pasos{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .paso{
+    display:flex;align-items:center;gap:8px;background:var(--blanco);
+    border:1px solid var(--borde);border-radius:999px;padding:7px 13px;
+    font-size:13px;color:#3E514B;box-shadow:0 2px 8px rgba(22,51,46,.05);
+  }
+  .paso b{
+    background:var(--verde);color:#fff;width:19px;height:19px;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-size:11px;font-weight:700;flex:none;
+  }
+  .burbuja{
+    position:absolute;bottom:-60px;border-radius:50%;
+    background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(14,124,102,.14) 62%,rgba(14,124,102,.28));
+    border:1px solid rgba(14,124,102,.18);
+    animation:flotar linear infinite;pointer-events:none;
+  }
+  @keyframes flotar{
+    0%{transform:translateY(0);opacity:0}
+    12%{opacity:.55}
+    88%{opacity:.45}
+    100%{transform:translateY(-360px);opacity:0}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .burbuja{display:none}
+    html{scroll-behavior:auto}
+  }
+
+  /* ================= Navegación de categorías ================= */
+  .cat-nav{
+    position:sticky;top:59px;z-index:30;background:var(--fondo);
+    border-bottom:1px solid var(--borde);
+  }
+  .cat-nav-int{
+    max-width:1080px;margin:0 auto;padding:10px 16px;display:flex;gap:8px;
+    overflow-x:auto;scrollbar-width:none;
+  }
+  .cat-nav-int::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none;border:1px solid var(--borde);background:var(--blanco);color:var(--tinta);
+    border-radius:999px;padding:7px 15px;font-size:13.5px;font-weight:500;
+    text-decoration:none;transition:.15s;
+  }
+  .chip:hover{border-color:var(--verde);color:var(--verde)}
+
+  /* ================= Catálogo ================= */
+  main{max-width:1080px;margin:0 auto;padding:10px 16px 130px}
+  .seccion{padding-top:26px;scroll-margin-top:118px}
+  .seccion h2{font-size:20px;margin-bottom:4px}
+  .seccion .sub{color:var(--gris);font-size:13.5px;margin-bottom:14px}
+  .grilla{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  @media(min-width:640px){.grilla{grid-template-columns:repeat(3,1fr);gap:16px}}
+  @media(min-width:900px){.grilla{grid-template-columns:repeat(4,1fr)}}
+
+  .card{
+    background:var(--blanco);border:1px solid var(--borde);border-radius:16px;
+    overflow:hidden;display:flex;flex-direction:column;
+    transition:box-shadow .18s,transform .18s;
+  }
+  .card:hover{box-shadow:var(--sombra);transform:translateY(-2px)}
+  .card-img{aspect-ratio:1/1;background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--borde)}
+  .card-img img{width:100%;height:100%;object-fit:contain;padding:10px}
+  .card-info{padding:12px 12px 14px;display:flex;flex-direction:column;gap:3px;flex:1}
+  .card-info .nombre{font-weight:700;font-size:14.5px;line-height:1.25}
+  .card-info .detalle{color:var(--gris);font-size:12.5px}
+  .precio{font-size:16.5px;font-weight:700;margin-top:6px}
+  .card-accion{margin-top:10px}
+
+  .btn-agregar{
+    width:100%;background:var(--verde);color:#fff;border:none;border-radius:999px;
+    padding:10px 0;font-size:14px;font-weight:700;transition:.15s;
+  }
+  .btn-agregar:hover{background:var(--verde-osc)}
+  .stepper{
+    display:flex;align-items:center;justify-content:space-between;
+    border:1.5px solid var(--verde);border-radius:999px;overflow:hidden;background:var(--menta);
+  }
+  .stepper button{
+    background:none;border:none;color:var(--verde);font-size:19px;font-weight:700;
+    width:40px;padding:7px 0;line-height:1;
+  }
+  .stepper button:hover{background:rgba(14,124,102,.12)}
+  .stepper .cant{font-weight:700;font-size:15px;color:var(--tinta)}
+
+  .skeleton{border-radius:16px;background:linear-gradient(100deg,#EFF3F1 40%,#F8FAF9 50%,#EFF3F1 60%);background-size:200% 100%;animation:brillo 1.3s infinite;aspect-ratio:3/4}
+  @keyframes brillo{to{background-position:-200% 0}}
+
+  .estado-carga{padding:60px 16px;text-align:center;color:var(--gris)}
+  .estado-carga .btn-agregar{width:auto;padding:10px 26px;margin-top:14px}
+
+  /* ================= Barra flotante del carrito ================= */
+  .barra-carrito{
+    position:fixed;left:50%;bottom:18px;transform:translateX(-50%) translateY(90px);
+    z-index:50;width:min(480px,calc(100% - 28px));
+    background:var(--tinta);color:#fff;border-radius:999px;border:none;
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:13px 20px;box-shadow:0 14px 34px rgba(22,51,46,.32);
+    font-size:15px;transition:transform .28s cubic-bezier(.2,.9,.3,1.2);
+  }
+  .barra-carrito.visible{transform:translateX(-50%) translateY(0)}
+  .barra-carrito .izq{display:flex;align-items:center;gap:10px;font-weight:700}
+  .barra-carrito .badge{
+    background:var(--verde);border-radius:50%;min-width:24px;height:24px;padding:0 5px;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;
+  }
+  .barra-carrito .total-mini{font-family:'Sora',sans-serif;font-weight:700}
+
+  /* ================= Panel de pedido ================= */
+  .fondo-panel{
+    position:fixed;inset:0;background:rgba(22,51,46,.45);z-index:60;
+    opacity:0;pointer-events:none;transition:opacity .22s;
+  }
+  .fondo-panel.abierto{opacity:1;pointer-events:auto}
+  .panel{
+    position:fixed;z-index:70;background:var(--fondo);
+    inset:auto 0 0 0;max-height:92dvh;border-radius:20px 20px 0 0;
+    transform:translateY(105%);transition:transform .3s cubic-bezier(.25,.9,.3,1);
+    display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(22,51,46,.25);
+  }
+  .panel.abierto{transform:translateY(0)}
+  @media(min-width:760px){
+    .panel{
+      inset:0 0 0 auto;width:440px;max-height:none;border-radius:20px 0 0 20px;
+      transform:translateX(105%);
+    }
+    .panel.abierto{transform:translateX(0)}
+  }
+  .panel-cab{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px 20px;border-bottom:1px solid var(--borde);background:var(--blanco);
+    border-radius:20px 20px 0 0;
+  }
+  @media(min-width:760px){.panel-cab{border-radius:20px 0 0 0}}
+  .panel-cab h3{font-size:18px}
+  .btn-cerrar{background:var(--menta);border:none;border-radius:50%;width:32px;height:32px;font-size:16px;color:var(--tinta);line-height:1}
+  .panel-cuerpo{overflow-y:auto;padding:16px 20px 26px;flex:1}
+
+  .item{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--borde)}
+  .item img{width:52px;height:52px;object-fit:contain;background:#fff;border:1px solid var(--borde);border-radius:10px;flex:none;padding:3px}
+  .item .item-info{flex:1;min-width:0}
+  .item .item-nombre{font-weight:700;font-size:13.5px;line-height:1.25}
+  .item .item-detalle{color:var(--gris);font-size:12px}
+  .item .item-sub{font-family:'Sora',sans-serif;font-weight:700;font-size:13.5px;white-space:nowrap}
+  .item .stepper{margin-top:6px;width:110px;background:var(--blanco)}
+  .item .stepper button{width:32px;padding:4px 0;font-size:16px}
+  .item .stepper .cant{font-size:13.5px}
+  .item .quitar{background:none;border:none;color:var(--gris);font-size:12px;text-decoration:underline;padding:4px 0 0}
+
+  .fila-total{
+    display:flex;justify-content:space-between;align-items:center;
+    padding:14px 0 6px;font-weight:700;font-size:16px;
+  }
+  .fila-total .precio{font-size:20px;color:var(--verde)}
+
+  /* ---- Formulario ---- */
+  .form{margin-top:14px;display:flex;flex-direction:column;gap:11px}
+  .form h4{font-size:15px;margin-bottom:-2px}
+  .campo label{display:block;font-size:12.5px;font-weight:700;margin-bottom:4px;color:#3E514B}
+  .campo label small{font-weight:400;color:var(--gris)}
+  .campo input{
+    width:100%;border:1.5px solid var(--borde);border-radius:12px;background:var(--blanco);
+    padding:11px 13px;font-size:15px;font-family:inherit;color:var(--tinta);transition:border-color .15s;
+  }
+  .campo input:focus{outline:none;border-color:var(--verde)}
+  .oculto-hp{position:absolute;left:-5000px;opacity:0;height:0;overflow:hidden}
+  .nota-pago{background:var(--menta);border-radius:12px;padding:11px 13px;font-size:13px;color:#2C463F}
+  .btn-enviar{
+    background:var(--verde);color:#fff;border:none;border-radius:999px;
+    padding:14px 0;font-size:15.5px;font-weight:700;margin-top:4px;transition:.15s;
+  }
+  .btn-enviar:hover{background:var(--verde-osc)}
+  .btn-enviar:disabled{opacity:.6;cursor:wait}
+  .msj-error{
+    display:none;background:#FDEEEA;color:var(--alerta);border:1px solid #F2CFC7;
+    border-radius:12px;padding:10px 13px;font-size:13.5px;
+  }
+  .msj-error.visible{display:block}
+
+  /* ---- Confirmación ---- */
+  .exito{text-align:center;padding:34px 10px 20px;display:none}
+  .exito.visible{display:block}
+  .exito .tilde{
+    width:74px;height:74px;border-radius:50%;background:var(--menta);color:var(--verde);
+    display:flex;align-items:center;justify-content:center;margin:0 auto 16px;
+    animation:pop .45s cubic-bezier(.2,1.4,.4,1);
+  }
+  @keyframes pop{from{transform:scale(.4);opacity:0}}
+  .exito h3{font-size:22px}
+  .exito .num-pedido{
+    display:inline-block;background:var(--tinta);color:#fff;border-radius:999px;
+    padding:7px 18px;font-weight:700;font-size:15px;margin:12px 0;letter-spacing:.03em;
+  }
+  .exito p{color:#3E514B;font-size:14.5px;max-width:300px;margin:0 auto 6px}
+  .exito .btn-enviar{width:100%;margin-top:20px}
+
+  /* ================= Footer ================= */
+  footer{border-top:1px solid var(--borde);background:var(--blanco)}
+  .footer-int{
+    max-width:1080px;margin:0 auto;padding:26px 16px 34px;
+    display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between;align-items:center;
+    color:var(--gris);font-size:13.5px;
+  }
+  .footer-int .enlaces{display:flex;gap:16px;flex-wrap:wrap}
+  .footer-int a{text-decoration:none;font-weight:700}
+</style>
+</head>
+<body>
+
+<div class="demo-banner" id="demoBanner">
+  Vista previa: todavía no está conectada la planilla de pedidos. Pegá la URL del Apps Script en <b>API_URL</b> (ver instrucciones) para empezar a recibir pedidos.
+</div>
+
+<header>
+  <div class="header-int">
+    <a class="logo" href="#" aria-label="IMBU">
+      <img src="https://dcdn-us.mitiendanube.com/stores/004/716/609/themes/common/logo-1875206110-1751567741-95b97fc8ce651b68308d0848f42ecfcb1751567741-480-0.webp"
+           alt="IMBU" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <span class="logo-txt">IMBU</span>
+    </a>
+    <div class="header-tag">Pedidos <strong>online</strong></div>
+  </div>
+</header>
+
+<section class="hero" id="arriba">
+  <div class="hero-int">
+    <h1>Hacé tu pedido,<br>nosotros <span>nos encargamos del resto</span></h1>
+    <p>Elegí tus productos IMBU, dejanos tus datos y coordinamos la entrega y el pago por WhatsApp.</p>
+    <div class="pasos">
+      <span class="paso"><b>1</b> Armá tu carrito</span>
+      <span class="paso"><b>2</b> Enviá el pedido</span>
+      <span class="paso"><b>3</b> Te contactamos</span>
+    </div>
+  </div>
+</section>
+
+<nav class="cat-nav" id="catNav" aria-label="Categorías" hidden>
+  <div class="cat-nav-int" id="catChips"></div>
+</nav>
+
+<main id="catalogo" aria-live="polite">
+  <div class="estado-carga" id="cargando">
+    <div class="grilla" style="max-width:1080px">
+      <div class="skeleton"></div><div class="skeleton"></div>
+      <div class="skeleton"></div><div class="skeleton"></div>
+    </div>
+    <p style="margin-top:18px">Cargando productos…</p>
+  </div>
+</main>
+
+<button class="barra-carrito" id="barraCarrito" aria-label="Ver mi pedido">
+  <span class="izq"><span class="badge" id="badgeCant">0</span> Ver mi pedido</span>
+  <span class="total-mini" id="totalMini">$ 0</span>
+</button>
+
+<div class="fondo-panel" id="fondoPanel"></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="tituloPanel">
+  <div class="panel-cab">
+    <h3 id="tituloPanel">Tu pedido</h3>
+    <button class="btn-cerrar" id="btnCerrar" aria-label="Cerrar">✕</button>
+  </div>
+  <div class="panel-cuerpo">
+    <div id="vistaCarrito">
+      <div id="listaItems"></div>
+      <div class="fila-total"><span>Total</span><span class="precio" id="totalPanel">$ 0</span></div>
+
+      <form class="form" id="formPedido" novalidate>
+        <h4>Tus datos</h4>
+        <div class="campo">
+          <label for="fNombre">Nombre y apellido</label>
+          <input id="fNombre" name="nombre" type="text" autocomplete="name" required maxlength="120" placeholder="Ej: Ana Gómez">
+        </div>
+        <div class="campo">
+          <label for="fEmail">Email</label>
+          <input id="fEmail" name="email" type="email" autocomplete="email" required maxlength="120" placeholder="tu@email.com" inputmode="email">
+        </div>
+        <div class="campo">
+          <label for="fWhatsapp">WhatsApp</label>
+          <input id="fWhatsapp" name="whatsapp" type="tel" autocomplete="tel" required maxlength="25" placeholder="Ej: 11 2345 6789" inputmode="tel">
+        </div>
+        <div class="campo">
+          <label for="fBarrio">Barrio <small>(opcional)</small></label>
+          <input id="fBarrio" name="barrio" type="text" maxlength="80" placeholder="Ej: Centro, Gral. Rodríguez">
+        </div>
+        <div class="oculto-hp" aria-hidden="true">
+          <label for="fEmpresa">Empresa</label>
+          <input id="fEmpresa" name="empresa" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <div class="nota-pago">💬 El pago y la entrega se coordinan por WhatsApp una vez enviado el pedido.</div>
+        <div class="msj-error" id="msjError" role="alert"></div>
+        <button class="btn-enviar" id="btnEnviar" type="submit">Enviar pedido</button>
+      </form>
+    </div>
+
+    <div class="exito" id="vistaExito">
+      <div class="tilde">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+      </div>
+      <h3>¡Pedido enviado!</h3>
+      <div class="num-pedido" id="numPedido"></div>
+      <p id="totalExito"></p>
+      <p>Te mandamos la confirmación por email y en breve te escribimos por WhatsApp para coordinar la entrega y el pago.</p>
+      <button class="btn-enviar" id="btnListo" type="button">Listo</button>
+    </div>
+  </div>
+</aside>
+
+<footer>
+  <div class="footer-int">
+    <span><strong style="color:var(--tinta)">IMBU</strong> · la nueva forma del lavado · Gral. Rodríguez, Buenos Aires</span>
+    <span class="enlaces">
+      <a href="https://wa.me/541123020949" target="_blank" rel="noopener">WhatsApp</a>
+      <a href="https://instagram.com/imbu.ok" target="_blank" rel="noopener">Instagram</a>
+      <a href="https://imbu.com.ar" target="_blank" rel="noopener">imbu.com.ar</a>
+    </span>
+  </div>
+</footer>
+
+<script>
+/* =====================================================================
+   CONFIGURACIÓN — el único paso obligatorio
+   Pegá entre las comillas la URL de tu App web de Google Apps Script
+   (la que termina en /exec). Mientras esté vacía, la página funciona
+   en modo "vista previa" con el catálogo de muestra.
+   ✅ Ya configurada con la App web de IMBU (29/7/2026).
+   ===================================================================== */
+const API_URL = "https://script.google.com/macros/s/AKfycbzp0XDUJOdbnU7XH_tlvqolQwyFvq3ENFyMjbebU1badaYvNl-cjhSgaxPC8kIT5kFnTQ/exec";
+
+/* Catálogo de muestra (idéntico al que carga configurar() en el Sheet).
+   Solo se usa para previsualizar el diseño cuando API_URL está vacía:
+   una vez conectada la planilla, los productos y precios salen de ahí. */
+const CDN = "https://dcdn-us.mitiendanube.com/stores/004/716/609/products/";
+const DEMO = [
+  {id:"JR-HOJ-30", nombre:"Jabón para ropa en hojas", detalle:"30 lavados · Estuche ECO", categoria:"Jabón para ropa", precio:13180, imagen:CDN+"11-jhe30-bdda063791a8f9c7c117715973253388-640-0.webp"},
+  {id:"JR-HOJ-15", nombre:"Jabón para ropa en hojas", detalle:"15 lavados · Pouch", categoria:"Jabón para ropa", precio:6410, imagen:CDN+"12-jhp15-877431a71b56070fe917715966809095-640-0.webp"},
+  {id:"JR-LIQ-800B", nombre:"Jabón líquido para ropa", detalle:"800 ml · Botella", categoria:"Jabón para ropa", precio:3000, imagen:CDN+"211-jb800-ml-0d6459442e4862310f17715925720180-640-0.webp"},
+  {id:"JR-LIQ-800R", nombre:"Jabón líquido para ropa", detalle:"800 ml · Recarga doypack", categoria:"Jabón para ropa", precio:2770, imagen:CDN+"221-jd800-ml-438f33ec96b8f7f41917715967146594-640-0.webp"},
+  {id:"JR-LIQ-1500", nombre:"Jabón líquido para ropa", detalle:"1500 ml", categoria:"Jabón para ropa", precio:5250, imagen:CDN+"211-jb800-ml-0d6459442e4862310f17715925720180-640-0.webp"},
+  {id:"JR-LIQ-3000", nombre:"Jabón líquido para ropa", detalle:"Bidón 3 L", categoria:"Jabón para ropa", precio:10250, imagen:CDN+"211-jb800-ml-0d6459442e4862310f17715925720180-640-0.webp"},
+  {id:"DET-MAX-300", nombre:"Detergente MAX limón", detalle:"300 ml", categoria:"Detergentes", precio:1820, imagen:CDN+"311-dmb300-ml-6e620bf6fc0d90ac3917715969078092-640-0.webp"},
+  {id:"DET-MAX-600", nombre:"Detergente MAX limón", detalle:"600 ml", categoria:"Detergentes", precio:3050, imagen:CDN+"311-dmb300-ml-6e620bf6fc0d90ac3917715969078092-640-0.webp"},
+  {id:"DET-CAR-H300", nombre:"Detergente CARE hipoalergénico", detalle:"300 ml", categoria:"Detergentes", precio:2060, imagen:CDN+"3213-dch300-ml-e3806247eb9fb09a5717715965002709-640-0.webp"},
+  {id:"DET-CAR-H600", nombre:"Detergente CARE hipoalergénico", detalle:"600 ml", categoria:"Detergentes", precio:3450, imagen:CDN+"3213-dch300-ml-e3806247eb9fb09a5717715965002709-640-0.webp"},
+  {id:"DET-CAR-R300", nombre:"Detergente CARE rosas", detalle:"300 ml", categoria:"Detergentes", precio:2060, imagen:CDN+"3213-dch300-ml-e3806247eb9fb09a5717715965002709-640-0.webp"},
+  {id:"DET-CAR-R600", nombre:"Detergente CARE rosas", detalle:"600 ml", categoria:"Detergentes", precio:3450, imagen:CDN+"3213-dch300-ml-e3806247eb9fb09a5717715965002709-640-0.webp"},
+  {id:"DET-CAR-A300", nombre:"Detergente CARE aloe vera", detalle:"300 ml", categoria:"Detergentes", precio:2060, imagen:CDN+"3213-dch300-ml-e3806247eb9fb09a5717715965002709-640-0.webp"},
+  {id:"DET-CAR-A600", nombre:"Detergente CARE aloe vera", detalle:"600 ml", categoria:"Detergentes", precio:3450, imagen:CDN+"3213-dch300-ml-e3806247eb9fb09a5717715965002709-640-0.webp"},
+  {id:"SUA-900-B", nombre:"Suavizante Brisa de Verano", detalle:"900 ml · Botella", categoria:"Suavizantes", precio:3830, imagen:CDN+"tmp_b64_b4d68d2f-ab66-43a9-9890-d55455f76b24_4716609_4888760-6869b43a6f9c8cac7b17797950794122-640-0.webp"},
+  {id:"SUA-900-R", nombre:"Suavizante Brisa de Verano", detalle:"900 ml · Recarga", categoria:"Suavizantes", precio:2900, imagen:CDN+"tmp_b64_b4d68d2f-ab66-43a9-9890-d55455f76b24_4716609_4888760-6869b43a6f9c8cac7b17797950794122-640-0.webp"}
+];
+
+/* ===================== Utilidades ===================== */
+const $ = id => document.getElementById(id);
+const fmt = new Intl.NumberFormat('es-AR', {style:'currency', currency:'ARS', maximumFractionDigits:0});
+const pesos = n => fmt.format(n);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PLACEHOLDER_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#E9F5F0"/><circle cx="38" cy="44" r="17" fill="#0E7C66" opacity=".22"/><circle cx="62" cy="62" r="11" fill="#0E7C66" opacity=".32"/><circle cx="66" cy="36" r="6" fill="#0E7C66" opacity=".18"/></svg>');
+function imgError(img){ img.onerror = null; img.src = PLACEHOLDER_IMG; }
+
+let productos = [];
+const carrito = new Map(); // id → cantidad
+
+/* ===================== Inicio ===================== */
+init();
+
+function init(){
+  crearBurbujas();
+  $('barraCarrito').addEventListener('click', abrirPanel);
+  $('btnCerrar').addEventListener('click', cerrarPanel);
+  $('fondoPanel').addEventListener('click', cerrarPanel);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarPanel(); });
+  $('catalogo').addEventListener('click', clickCatalogo);
+  $('listaItems').addEventListener('click', clickItems);
+  $('formPedido').addEventListener('submit', enviarPedido);
+  $('btnListo').addEventListener('click', reiniciar);
+  cargarProductos();
+}
+
+function crearBurbujas(){
+  const hero = document.querySelector('.hero');
+  for (let i = 0; i < 6; i++){
+    const b = document.createElement('span');
+    b.className = 'burbuja';
+    const t = 14 + Math.random() * 30;
+    b.style.width = b.style.height = t + 'px';
+    b.style.left = (4 + Math.random() * 90) + '%';
+    b.style.animationDuration = (9 + Math.random() * 8) + 's';
+    b.style.animationDelay = (Math.random() * 8) + 's';
+    hero.appendChild(b);
+  }
+}
+
+/* ===================== Catálogo ===================== */
+async function cargarProductos(){
+  if (!API_URL){
+    $('demoBanner').classList.add('visible');
+    productos = DEMO;
+    render();
+    return;
+  }
+  try {
+    const r = await fetch(API_URL);
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'La planilla devolvió un error.');
+    productos = d.productos || [];
+    if (!productos.length) throw new Error('No hay productos activos en la hoja "Productos".');
+    render();
+  } catch (err){
+    $('catalogo').innerHTML =
+      '<div class="estado-carga"><p><strong>No pudimos cargar los productos.</strong></p>' +
+      '<p style="margin-top:6px;font-size:13.5px">Probá de nuevo en un ratito — o hacé tu pedido directo por WhatsApp, que va igual. ' +
+      'Si administrás esta página: la App web debe estar implementada con acceso para “Cualquier persona”.</p>' +
+      '<button class="btn-agregar" onclick="location.reload()">Reintentar</button> ' +
+      '<a class="btn-agregar" style="display:inline-block;text-decoration:none;margin-left:8px" target="_blank" rel="noopener" ' +
+      'href="https://wa.me/541123020949?text=' + encodeURIComponent('Hola! Quiero hacer un pedido 🧺') + '">Pedir por WhatsApp</a></div>';
+  }
+}
+
+function render(){
+  const cats = [];
+  const porCat = new Map();
+  productos.forEach(p => {
+    const c = p.categoria || 'Productos';
+    if (!porCat.has(c)){ porCat.set(c, []); cats.push(c); }
+    porCat.get(c).push(p);
+  });
+
+  if (cats.length > 1){
+    $('catNav').hidden = false;
+    $('catChips').innerHTML = cats.map((c, i) => '<a class="chip" href="#cat-' + i + '">' + esc(c) + '</a>').join('');
+  }
+
+  $('catalogo').innerHTML = cats.map((c, i) =>
+    '<section class="seccion" id="cat-' + i + '">' +
+      '<h2>' + esc(c) + '</h2>' +
+      '<div class="grilla">' + porCat.get(c).map(cardHTML).join('') + '</div>' +
+    '</section>').join('');
+}
+
+function cardHTML(p){
+  return '<article class="card" data-id="' + esc(p.id) + '">' +
+    '<div class="card-img"><img src="' + (esc(p.imagen) || PLACEHOLDER_IMG) + '" alt="' + esc(p.nombre) + '" loading="lazy" onerror="imgError(this)"></div>' +
+    '<div class="card-info">' +
+      '<div class="nombre">' + esc(p.nombre) + '</div>' +
+      '<div class="detalle">' + esc(p.detalle) + '</div>' +
+      '<div class="precio">' + pesos(p.precio) + '</div>' +
+      '<div class="card-accion">' + controlHTML(p.id) + '</div>' +
+    '</div></article>';
+}
+
+function controlHTML(id){
+  const c = carrito.get(id) || 0;
+  if (!c) return '<button class="btn-agregar" data-accion="mas">Agregar</button>';
+  return '<div class="stepper">' +
+    '<button data-accion="menos" aria-label="Sacar uno">−</button>' +
+    '<span class="cant">' + c + '</span>' +
+    '<button data-accion="mas" aria-label="Agregar uno">+</button></div>';
+}
+
+function clickCatalogo(e){
+  const btn = e.target.closest('button[data-accion]');
+  if (!btn) return;
+  const card = btn.closest('.card');
+  cambiar(card.dataset.id, btn.dataset.accion === 'mas' ? 1 : -1);
+}
+
+/* ===================== Carrito ===================== */
+function cambiar(id, delta){
+  const nueva = (carrito.get(id) || 0) + delta;
+  if (nueva <= 0) carrito.delete(id);
+  else carrito.set(id, Math.min(nueva, 999));
+
+  const zona = document.querySelector('.card[data-id="' + CSS.escape(id) + '"] .card-accion');
+  if (zona) zona.innerHTML = controlHTML(id);
+
+  actualizarBarra();
+  if ($('panel').classList.contains('abierto')) renderItems();
+}
+
+function cantidadTotal(){ let t = 0; carrito.forEach(c => t += c); return t; }
+function totalActual(){
+  let t = 0;
+  carrito.forEach((c, id) => {
+    const p = productos.find(x => x.id === id);
+    if (p) t += p.precio * c;
+  });
+  return t;
+}
+
+function actualizarBarra(){
+  const cant = cantidadTotal();
+  $('badgeCant').textContent = cant;
+  $('totalMini').textContent = pesos(totalActual());
+  $('barraCarrito').classList.toggle('visible', cant > 0);
+}
+
+/* ===================== Panel de pedido ===================== */
+function abrirPanel(){
+  renderItems();
+  $('fondoPanel').classList.add('abierto');
+  $('panel').classList.add('abierto');
+  document.body.style.overflow = 'hidden';
+}
+function cerrarPanel(){
+  $('fondoPanel').classList.remove('abierto');
+  $('panel').classList.remove('abierto');
+  document.body.style.overflow = '';
+}
+
+function renderItems(){
+  if (carrito.size === 0){ cerrarPanel(); return; }
+  $('listaItems').innerHTML = [...carrito.entries()].map(([id, c]) => {
+    const p = productos.find(x => x.id === id);
+    if (!p) return '';
+    return '<div class="item" data-id="' + esc(id) + '">' +
+      '<img src="' + (esc(p.imagen) || PLACEHOLDER_IMG) + '" alt="" onerror="imgError(this)">' +
+      '<div class="item-info">' +
+        '<div class="item-nombre">' + esc(p.nombre) + '</div>' +
+        '<div class="item-detalle">' + esc(p.detalle) + (p.detalle ? ' · ' : '') + pesos(p.precio) + ' c/u</div>' +
+        '<div class="stepper">' +
+          '<button data-accion="menos" aria-label="Sacar uno">−</button>' +
+          '<span class="cant">' + c + '</span>' +
+          '<button data-accion="mas" aria-label="Agregar uno">+</button></div>' +
+      '</div>' +
+      '<div style="text-align:right">' +
+        '<div class="item-sub">' + pesos(p.precio * c) + '</div>' +
+        '<button class="quitar" data-accion="quitar">Quitar</button>' +
+      '</div></div>';
+  }).join('');
+  $('totalPanel').textContent = pesos(totalActual());
+}
+
+function clickItems(e){
+  const btn = e.target.closest('button[data-accion]');
+  if (!btn) return;
+  const id = btn.closest('.item').dataset.id;
+  if (btn.dataset.accion === 'quitar') cambiar(id, -999999);
+  else cambiar(id, btn.dataset.accion === 'mas' ? 1 : -1);
+}
+
+/* ===================== Envío del pedido ===================== */
+function mostrarError(msj){
+  const e = $('msjError');
+  e.textContent = msj;
+  e.classList.add('visible');
+  e.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+async function enviarPedido(ev){
+  ev.preventDefault();
+  $('msjError').classList.remove('visible');
+
+  const nombre = $('fNombre').value.trim();
+  const email = $('fEmail').value.trim();
+  const whatsapp = $('fWhatsapp').value.trim();
+  const barrio = $('fBarrio').value.trim();
+
+  if (nombre.length < 2) return mostrarError('Contanos tu nombre para poder identificar el pedido.');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return mostrarError('Revisá el email: lo necesitamos para mandarte la confirmación.');
+  if (whatsapp.replace(/\D/g, '').length < 8) return mostrarError('Revisá el número de WhatsApp: lo usamos para coordinar la entrega.');
+  if (carrito.size === 0) return mostrarError('Tu pedido está vacío. Agregá al menos un producto.');
+
+  if (!API_URL){
+    return mostrarError('Esta página está en vista previa: todavía no está conectada la planilla, así que el pedido no se puede enviar.');
+  }
+
+  const btn = $('btnEnviar');
+  btn.disabled = true;
+  btn.textContent = 'Enviando…';
+
+  const payload = {
+    nombre, email, whatsapp, barrio,
+    empresa: $('fEmpresa').value, // honeypot anti-bots (queda vacío para humanos)
+    items: [...carrito.entries()].map(([id, cantidad]) => ({id, cantidad}))
+  };
+
+  try {
+    const r = await fetch(API_URL, { method: 'POST', body: JSON.stringify(payload) });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || 'No se pudo registrar el pedido.');
+    $('numPedido').textContent = d.numero;
+    $('totalExito').textContent = 'Total: ' + pesos(d.total);
+    $('vistaCarrito').style.display = 'none';
+    $('vistaExito').classList.add('visible');
+    document.querySelector('.panel-cuerpo').scrollTop = 0;
+  } catch (err){
+    mostrarError('No pudimos enviar el pedido. Esperá unos segundos y probá de nuevo. Si sigue fallando, escribinos por WhatsApp. (' + err.message + ')');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Enviar pedido';
+  }
+}
+
+function reiniciar(){
+  carrito.clear();
+  actualizarBarra();
+  render();
+  $('formPedido').reset();
+  $('vistaExito').classList.remove('visible');
+  $('vistaCarrito').style.display = '';
+  cerrarPanel();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+</script>
+
+</body>
+</html>
